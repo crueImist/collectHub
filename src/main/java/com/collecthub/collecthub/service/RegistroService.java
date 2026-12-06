@@ -24,10 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
 
 /**
- * HU-15: recuperar la contraseña mediante un enlace enviado al correo.
- *
- * Flujo: recordar() crea un token de un solo uso (vence en 60 minutos) y lo envía por
- * correo; restablecer() valida el token y guarda la contraseña nueva con BCrypt.
+ * recuperar la contraseña mediante un enlace
  *
  * @author gabri
  * 

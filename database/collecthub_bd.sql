@@ -365,6 +365,7 @@ INSERT INTO ruta (ruta, id_rol)
    UNION ALL SELECT '/constante/**',          'ADMIN_PLATAFORMA'
    UNION ALL SELECT '/empresa/**',            'ADMIN_EMPRESA'
    UNION ALL SELECT '/usuario/**',            'ADMIN_EMPRESA'
+   UNION ALL SELECT '/bitacora/**',           'ADMIN_EMPRESA'
    UNION ALL SELECT '/role/**',               'ADMIN_EMPRESA'
    UNION ALL SELECT '/reportes/**',           'ADMIN_EMPRESA'
    UNION ALL SELECT '/categoria/**',          'INVENTARIO'

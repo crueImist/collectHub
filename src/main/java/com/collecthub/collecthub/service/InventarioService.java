@@ -1,5 +1,6 @@
 package com.collecthub.collecthub.service;
 
+import com.collecthub.collecthub.domain.Bitacora;
 import com.collecthub.collecthub.domain.MovimientoInventario;
 import com.collecthub.collecthub.domain.Producto;
 import com.collecthub.collecthub.domain.TipoMovimiento;
@@ -20,6 +21,7 @@ public class InventarioService {
     private final ProductoRepository productoRepository;
     private final MovimientoInventarioRepository movimientoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final BitacoraService bitacoraService;
 
    
     @Transactional(readOnly = true)
@@ -50,7 +52,8 @@ public class InventarioService {
         
         Producto producto = productoRepository.buscarParaActualizar(idProducto, idEmpresa)
                 .orElseThrow(() -> new IllegalArgumentException("producto"));
-
+        
+        int existenciasAnteriores = producto.getExistencias();
         int nuevasExistencias = (tipo == TipoMovimiento.ENTRADA)
                 ? Math.addExact(producto.getExistencias(), cantidad)
                 : producto.getExistencias() - cantidad;
@@ -68,6 +71,11 @@ public class InventarioService {
         movimiento.setCantidad(cantidad);
         movimiento.setMotivo(motivo.trim());
         movimientoRepository.save(movimiento);
+        
+        bitacoraService.registrar(idEmpresa, Bitacora.AJUSTE_INVENTARIO,
+                "Producto " + producto.getNombre() + " (" + producto.getCodigo() + "): " + tipo
+                + " de " + cantidad + ", existencias " + existenciasAnteriores + " -> " + nuevasExistencias
+                + ". Motivo: " + motivo.trim());
 
         return nuevasExistencias;
     }

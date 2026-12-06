@@ -1,5 +1,6 @@
 package com.collecthub.collecthub.service;
 
+import com.collecthub.collecthub.domain.Bitacora;
 import com.collecthub.collecthub.domain.Empresa;
 import com.collecthub.collecthub.domain.Rol;
 import com.collecthub.collecthub.domain.Usuario;
@@ -13,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ public class UsuarioService {
     private final RolRepository rolRepository;
     private final EmpresaRepository empresaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final BitacoraService bitacoraService;
 
     
     @Transactional
@@ -107,11 +110,18 @@ public class UsuarioService {
         if (hayClave) {
             usuario.setPassword(passwordEncoder.encode(clave));
         }
+        Set<String> rolesAnteriores = new TreeSet<>();
+        usuario.getRoles().forEach(rol -> rolesAnteriores.add(rol.getNombre()));
         usuario.getRoles().clear();
         for (String nombreRol : roles) {
             usuario.getRoles().add(rolRepository.buscarPorNombre(nombreRol)
                     .orElseThrow(() -> new IllegalStateException(
                     "Falta el rol " + nombreRol + " en la tabla rol (ejecute collecthub_bd.sql)")));
+        }
+        Set<String> rolesNuevos = new TreeSet<>(roles);
+        if (!rolesAnteriores.equals(rolesNuevos)) {
+            bitacoraService.registrar(idEmpresa, Bitacora.ROL_CAMBIADO,
+                    "Empleado " + usuario.getCorreo() + ": roles " + rolesAnteriores + " -> " + rolesNuevos);
         }
         return usuarioRepository.save(usuario);
     }

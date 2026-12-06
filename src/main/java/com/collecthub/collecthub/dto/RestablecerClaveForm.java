@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** HU-15: formulario para crear la contraseña nueva. 
+/**formulario para crear la contraseña nueva
  * 
  * @author gabri
  * 

@@ -15,9 +15,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * HU-15: enlace de recuperación de contraseña. En la BD se guarda el HASH del
- * token (el token real solo viaja en el correo), con fecha de vencimiento y un
- * indicador de si ya se usó.
  * 
  * @author gabri
  * 

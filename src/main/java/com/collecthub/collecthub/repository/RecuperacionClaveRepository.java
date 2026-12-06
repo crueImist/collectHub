@@ -16,10 +16,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface RecuperacionClaveRepository extends JpaRepository<RecuperacionClave, Integer> {
 
-    // Se busca por el hash del token, nunca por el token real
     Optional<RecuperacionClave> findByToken(String token);
 
-    // Deja sin efecto los enlaces anteriores del usuario (solo vale el último)
     @Modifying(flushAutomatically = true)
     @Query("UPDATE RecuperacionClave r SET r.usado = true WHERE r.usuario.idUsuario = :idUsuario AND r.usado = false")
     int invalidarPendientes(Integer idUsuario);

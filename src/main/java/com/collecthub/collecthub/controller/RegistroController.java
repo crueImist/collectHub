@@ -92,13 +92,13 @@ public class RegistroController {
         String urlBase = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         registroService.recordar(identificador, correo, urlBase, locale);
 
-        // Siempre el mismo mensaje, exista o no el correo
+        // mismo mensaje, exista o no el correo
         redirectAttributes.addFlashAttribute("todoOk",
                 messageSource.getMessage("recuperar.solicitud.ok", null, locale));
         return "redirect:" + rutaLogin(identificador);
     }
 
-    // Enlace que llega por correo
+    // link que llega por correo
     @GetMapping("/registro/restablecer/{token}")
     public String restablecer(@PathVariable String token, Model model) {
         model.addAttribute("form", new RestablecerClaveForm());
@@ -123,7 +123,7 @@ public class RegistroController {
             String identificador = (usuario.getEmpresa() == null) ? null : usuario.getEmpresa().getIdentificador();
             return "redirect:" + rutaLogin(identificador);
         } catch (IllegalArgumentException e) {
-            // El enlace venció o ya se usó mientras el usuario escribía
+            // link venció o ya se usó mientras el usuario escribía
             return vistaRestablecer(model, token, false);
         }
     }

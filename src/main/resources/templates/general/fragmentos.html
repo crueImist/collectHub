@@ -39,6 +39,7 @@
                             <li th:if="${esAdminPlataforma}"><a class="dropdown-item" th:href="@{/plataforma/empresa/nueva}">[[#{plantilla.registrarEmpresa}]]</a></li>
                             <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/empresa/perfil}">[[#{plantilla.miEmpresa}]]</a></li>
                             <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/usuario/listado}">[[#{plantilla.usuarios}]]</a></li>
+                            <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/bitacora/listado}">[[#{plantilla.bitacora}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario}"><a class="dropdown-item" th:href="@{/categoria/listado}">[[#{plantilla.categorias}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario}"><a class="dropdown-item" th:href="@{/tienda/{id}/producto/listado(id=${sesion.identificadorEmpresa})}">[[#{plantilla.productos}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario or esConsulta}"><a class="dropdown-item" th:href="@{/inventario/listado}">[[#{plantilla.inventario}]]</a></li>
