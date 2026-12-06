@@ -81,6 +81,18 @@
                           th:text="#{catalogo.unidades(${p.existencias})}">10 unidades</span>
                     <span th:unless="${p.existencias > 0}" class="badge text-bg-danger">[[#{catalogo.agotado}]]</span>
                 </div>
+                <!-- Agregar al carrito: solo clientes de esta misma tienda y con existencias (HU-10 / HU-18) -->
+                <div class="card-footer bg-white border-top-0 pt-0"
+                     th:if="${esCliente and sesion.identificadorEmpresa == identificador and p.existencias > 0}">
+                    <form method="post" th:action="@{/carrito/agregar}" class="d-flex gap-2">
+                        <input type="hidden" name="idProducto" th:value="${p.idProducto}"/>
+                        <input type="number" name="cantidad" value="1" min="1" th:max="${p.existencias}" step="1"
+                               class="form-control form-control-sm" style="width: 75px;" required="required"/>
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                            <i class="fa-solid fa-cart-plus"></i> [[#{carrito.agregar}]]
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

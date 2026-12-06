@@ -32,6 +32,7 @@
                     <li class="nav-item px-2"><a class="nav-link" th:href="@{/}">[[#{plantilla.inicio}]]</a></li>
                     <li class="nav-item px-2"><a class="nav-link" th:href="${tiendaId != null} ? @{/tienda/{id}/catalogo(id=${tiendaId})} : @{/tienda}">[[#{plantilla.catalogo}]]</a></li>
                     <li class="nav-item px-2" th:if="${esCliente}"><a class="nav-link" th:href="@{/carrito}">[[#{plantilla.carrito}]]</a></li>
+                    <li class="nav-item px-2" th:if="${esCliente}"><a class="nav-link" th:href="@{/mis-pedidos/listado}">[[#{plantilla.misPedidos}]]</a></li>
                     <li class="nav-item dropdown" th:if="${esAdminPlataforma or esAdminEmpresa or esInventario or esVentas or esConsulta}">
                         <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
                             [[#{plantilla.admin}]]</a>
@@ -44,6 +45,7 @@
                             <li th:if="${esAdminEmpresa or esInventario}"><a class="dropdown-item" th:href="@{/tienda/{id}/producto/listado(id=${sesion.identificadorEmpresa})}">[[#{plantilla.productos}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario or esConsulta}"><a class="dropdown-item" th:href="@{/inventario/listado}">[[#{plantilla.inventario}]]</a></li>
                             <li th:if="${esAdminEmpresa or esVentas}"><a class="dropdown-item" th:href="@{/pedido/listado}">[[#{plantilla.pedidos}]]</a></li>
+                            <li th:if="${esAdminEmpresa or esVentas}"><a class="dropdown-item" th:href="@{/cliente/listado}">[[#{plantilla.clientes}]]</a></li>
                         </ul>
                     </li>
                 </ul>

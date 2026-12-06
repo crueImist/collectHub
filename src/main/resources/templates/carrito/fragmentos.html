@@ -1,0 +1,78 @@
+<!-- 1 Fragmento con los productos del carrito (HU-18): cambiar cantidades, eliminar y ver el total -->
+<section th:fragment="listado" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header"><h4>[[#{carrito.titulo}]]</h4></div>
+                <div class="card-body">
+                    <div th:if="${detalles != null and !detalles.empty}" class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{producto.foto}]]</th>
+                                    <th>[[#{producto.nombre}]]</th>
+                                    <th class="text-end">[[#{carrito.precio}]]</th>
+                                    <th class="text-center">[[#{carrito.cantidad}]]</th>
+                                    <th class="text-end">[[#{carrito.subtotal}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="d : ${detalles}">
+                                    <td><img th:if="${d.producto.rutaImagen != null}" th:src="${d.producto.rutaImagen}"
+                                             th:alt="${d.producto.nombre}" height="50"/></td>
+                                    <td>
+                                        [[${d.producto.nombre}]]<br/>
+                                        <small class="text-muted">[[${d.producto.codigo}]] ·
+                                            [[#{catalogo.unidades(${d.producto.existencias})}]]</small>
+                                    </td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(d.producto.precio, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                    <td class="text-center">
+                                        <form method="post" th:action="@{/carrito/actualizar}"
+                                              class="d-flex justify-content-center gap-1">
+                                            <input type="hidden" name="idCarritoDetalle" th:value="${d.idCarritoDetalle}"/>
+                                            <input type="number" name="cantidad" class="form-control form-control-sm"
+                                                   style="width: 80px;" th:value="${d.cantidad}"
+                                                   min="1" th:max="${d.producto.existencias}" step="1" required="required"/>
+                                            <button type="submit" class="btn btn-outline-primary btn-sm"
+                                                    th:title="#{accion.actualizar}">
+                                                <i class="fa-solid fa-rotate"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${d.idCarritoDetalle}"
+                                                th:data-bs-descripcion="${d.producto.nombre}">
+                                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${detalles == null or detalles.empty}">
+                        <span>[[#{carrito.no_mostrar}]]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white mb-3">
+                <div class="card-body">
+                    <h3>[[#{carrito.totalCompra}]]</h3>
+                    <h4 class="fs-2">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(totalCarrito, 1, 'POINT', 2, 'COMMA')}]]</h4>
+                    <p class="mb-0">[[#{carrito.unidades(${unidades})}]]</p>
+                </div>
+            </div>
+            <div class="d-grid">
+                <a class="btn btn-outline-primary"
+                   th:href="@{/tienda/{id}/catalogo(id=${sesion.identificadorEmpresa})}">
+                    <i class="fa-solid fa-arrow-left"></i> [[#{carrito.seguirComprando}]]
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

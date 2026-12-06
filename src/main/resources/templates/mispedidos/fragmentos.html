@@ -1,0 +1,144 @@
+<!-- 1 Fragmento con el historial de pedidos del cliente (HU-19) -->
+<section th:fragment="listado" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header"><h4>[[#{pedido.misPedidos}]]</h4></div>
+                <div class="card-body">
+                    <div th:if="${pedidos != null and !pedidos.empty}" class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{pedido.numero}]]</th>
+                                    <th>[[#{pedido.fecha}]]</th>
+                                    <th>[[#{pedido.estado}]]</th>
+                                    <th>[[#{pedido.metodoPago}]]</th>
+                                    <th class="text-end">[[#{pedido.total}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${pedidos}">
+                                    <td>#[[${p.idPedido}]]</td>
+                                    <td th:text="${p.fecha != null} ? ${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')} : ''"></td>
+                                    <td><span th:replace="~{mispedidos/fragmentos :: estado(${p.estado})}"></span></td>
+                                    <td>[[${p.metodoPago}]]</td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-outline-secondary btn-sm"
+                                           th:href="@{/mis-pedidos/{id}(id=${p.idPedido})}">
+                                            <i class="fa-solid fa-eye"></i> [[#{pedido.verDetalle}]]
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${pedidos == null or pedidos.empty}">
+                        <span>[[#{pedido.sinPedidos}]]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white mb-3">
+                <div class="card-body">
+                    <h3>[[#{pedido.totalPedidos}]]</h3>
+                    <h4 class="fs-2"><i class="fa-solid fa-receipt"></i> [[${totalPedidos}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2 Fragmento con el detalle de un pedido: lo usan el cliente (HU-19) y ventas (HU-20) -->
+<section th:fragment="detalle" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">[[#{pedido.titulo(${pedido.idPedido})}]]</h4>
+                    <span th:replace="~{mispedidos/fragmentos :: estado(${pedido.estado})}"></span>
+                </div>
+                <div class="card-body">
+                    <!-- Avance del pedido -->
+                    <div th:replace="~{mispedidos/fragmentos :: avance(${pedido.estado})}"></div>
+
+                    <p class="mb-1"><strong>[[#{pedido.cliente}]]:</strong>
+                        [[${pedido.usuario.nombre + ' ' + pedido.usuario.apellidos}]]</p>
+                    <p class="mb-1"><strong>[[#{pedido.fecha}]]:</strong>
+                        <span th:text="${pedido.fecha != null} ? ${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')} : ''"></span></p>
+                    <p class="mb-1"><strong>[[#{pedido.direccion}]]:</strong> [[${pedido.direccionEntrega}]]</p>
+                    <p class="mb-3"><strong>[[#{pedido.metodoPago}]]:</strong> [[${pedido.metodoPago}]]</p>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{producto.codigo}]]</th>
+                                    <th>[[#{producto.nombre}]]</th>
+                                    <th class="text-end">[[#{carrito.precio}]]</th>
+                                    <th class="text-center">[[#{carrito.cantidad}]]</th>
+                                    <th class="text-end">[[#{carrito.subtotal}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="d : ${detalles}">
+                                    <td>[[${d.producto.codigo}]]</td>
+                                    <td>[[${d.producto.nombre}]]</td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(d.precioHistorico, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                    <td class="text-center">[[${d.cantidad}]]</td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 2, 'COMMA')}]]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>[[#{carrito.subtotal}]]</span>
+                        <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 2, 'COMMA')}]]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>[[#{pedido.impuesto}]]</span>
+                        <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(pedido.impuesto, 1, 'POINT', 2, 'COMMA')}]]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>[[#{pedido.envio}]]</span>
+                        <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(pedido.costoEnvio, 1, 'POINT', 2, 'COMMA')}]]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between bg-success text-white fw-bold">
+                        <span>[[#{pedido.total}]]</span>
+                        <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(pedido.total, 1, 'POINT', 2, 'COMMA')}]]</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="d-grid">
+                <a class="btn btn-outline-primary" th:href="@{${urlRegresar}}">
+                    <i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3 Etiqueta de color con el estado del pedido -->
+<span th:fragment="estado(estado)" class="badge"
+      th:classappend="${estado.name() == 'ENTREGADO'} ? 'text-bg-success' : (${estado.name() == 'CANCELADO'} ? 'text-bg-danger' : (${estado.name() == 'PENDIENTE'} ? 'text-bg-warning' : 'text-bg-info'))"
+      th:text="#{${'pedido.estado.' + estado.name()}}">Estado</span>
+
+<!-- 4 Pasos del pedido, para que el cliente vea en qué va (HU-19) -->
+<div th:fragment="avance(estado)" class="mb-3">
+    <div th:if="${estado.name() == 'CANCELADO'}" class="alert alert-danger py-2">
+        <i class="fa-solid fa-ban"></i> [[#{pedido.cancelado.texto}]]
+    </div>
+    <div th:unless="${estado.name() == 'CANCELADO'}" class="d-flex flex-wrap gap-2">
+        <span th:each="paso : ${estado.pasos}" class="badge rounded-pill fs-6"
+              th:classappend="${paso.ordinal() <= estado.ordinal()} ? 'text-bg-success' : 'text-bg-light border'"
+              th:text="#{${'pedido.estado.' + paso.name()}}">Paso</span>
+    </div>
+</div>

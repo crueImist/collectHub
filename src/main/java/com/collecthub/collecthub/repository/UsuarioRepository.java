@@ -35,4 +35,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     
     @Query("SELECT u FROM Usuario u WHERE u.idUsuario = :idUsuario AND u.empresa.idEmpresa = :idEmpresa")
     public Optional<Usuario> buscarPorIdYEmpresa(Integer idUsuario, Integer idEmpresa);
+
+
+    // Clientes registrados en la empresa (HU-20)
+    @Query("SELECT DISTINCT u FROM Usuario u JOIN u.roles r WHERE u.empresa.idEmpresa = :idEmpresa "
+            + "AND r.nombre = 'CLIENTE' ORDER BY u.nombre ASC, u.apellidos ASC")
+    public List<Usuario> listarClientes(Integer idEmpresa);
 }
