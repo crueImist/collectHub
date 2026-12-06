@@ -125,7 +125,7 @@ CREATE TABLE constante (
     UNIQUE (atributo))
     ENGINE = InnoDB;
 
--- Tabla para recuperar la contraseña con un enlace enviado al correo (HU-14)
+-- Tabla para recuperar la contraseña con un enlace enviado al correo (HU-15)
 create table recuperacion_clave (
   id_recuperacion INT NOT NULL AUTO_INCREMENT,
   id_usuario INT NOT NULL,
@@ -384,6 +384,7 @@ INSERT INTO ruta (ruta,requiere_rol) VALUES
  ('/tienda/*/catalogo',false),
  ('/login',false),
  ('/registro/**',false),
+ ('/tienda/*/registro/recordar',false),
  ('/errores/**',false),
  ('/403',false),
  ('/fav/**',false),

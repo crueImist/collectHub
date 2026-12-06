@@ -32,6 +32,7 @@ public class SecurityConfig {
                 
                 .requestMatchers("/", "/index", "/login", "/403", "/error",
                         "/tienda", "/tienda/*/catalogo", "/tienda/*/login", "/tienda/*/registro",
+                        "/registro/**", "/tienda/*/registro/recordar",
                         "/errores/**", "/fav/**", "/js/**", "/css/**", "/webjars/**").permitAll()
                 
                 .requestMatchers("/plataforma/**").hasRole(Rol.ADMIN_PLATAFORMA)

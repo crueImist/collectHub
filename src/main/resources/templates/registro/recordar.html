@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <section class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-center">[[#{recuperar.titulo}]]</h3>
+                            <p class="text-center text-muted mb-4">[[#{recuperar.subtitulo}]]</p>
+
+                            <form method="post"
+                                  th:action="${tiendaFija} ? @{/tienda/{id}/registro/recordar(id=${identificador})} : @{/registro/recordar}">
+                                <div class="mb-3">
+                                    <label for="correo" class="form-label">[[#{login.correo}]]</label>
+                                    <input type="email" class="form-control" id="correo" name="correo"
+                                           required="required" autofocus="autofocus" maxlength="75"
+                                           placeholder="nombre@correo.com"/>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    [[#{recuperar.enviar}]] <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+
+                            <p class="text-center small mt-3 mb-0">
+                                <a th:href="${tiendaFija} ? @{/tienda/{id}/login(id=${identificador})} : @{/login}">
+                                    <i class="fa-solid fa-arrow-left"></i> [[#{recuperar.volver}]]
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

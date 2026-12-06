@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <section class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-center mb-4">[[#{recuperar.nueva.titulo}]]</h3>
+
+                            <!-- Enlace vencido, usado o inventado -->
+                            <div th:unless="${tokenValido}" class="text-center">
+                                <div class="alert alert-danger">[[#{recuperar.token.invalido}]]</div>
+                                <a class="btn btn-primary" th:href="@{/login}">[[#{recuperar.token.volver}]]</a>
+                            </div>
+
+                            <form th:if="${tokenValido}" method="post"
+                                  th:action="@{/registro/restablecer/{token}(token=${token})}" th:object="${form}">
+                                <div class="mb-3">
+                                    <label for="contrasena" class="form-label">[[#{recuperar.nueva.password}]]</label>
+                                    <input type="password" class="form-control" id="contrasena"
+                                           th:field="*{contrasena}" maxlength="72" autofocus="autofocus"/>
+                                    <div class="form-text">[[#{registro.password.ayuda}]]</div>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmar" class="form-label">[[#{recuperar.nueva.confirmar}]]</label>
+                                    <input type="password" class="form-control" id="confirmar"
+                                           th:field="*{confirmar}" maxlength="72"/>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('confirmar')}" th:errors="*{confirmar}"></div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    [[#{recuperar.nueva.guardar}]] <i class="fa-solid fa-key"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
