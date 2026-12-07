@@ -30,6 +30,11 @@ public class InventarioService {
     }
 
     @Transactional(readOnly = true)
+    public List<Producto> getAlertas(Integer idEmpresa) {
+        return productoRepository.listarBajoMinimo(idEmpresa);
+    }
+    
+    @Transactional(readOnly = true)
     public Optional<Producto> getProducto(Integer idEmpresa, Integer idProducto) {
         return productoRepository.buscarPorIdYEmpresa(idProducto, idEmpresa);
     }

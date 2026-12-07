@@ -1,1 +1,144 @@
-/* Estilos propios de CollectHub. Se usa Bootstrap como base; aquí solo van los ajustes pequeños. */
+/* Estilos propios de CollectHub. Se usa Bootstrap como base; aquí solo van los ajustes de diseño (DIS-01).
+   Todos los colores salen de las variables de :root. Cada tienda las cambia con sus colores (HU-14):
+   TemaAdvice + el fragmento "head" sobrescriben --ch-primary y --ch-secondary.
+   Para ajustar el diseño al prototipo de Figma basta con cambiar los valores de este bloque. */
+:root {
+    --ch-primary: #6d5dfc;
+    --ch-secondary: #ff9f6b;
+    --ch-bg: #f7f7fa;
+    --ch-border: #e6e4ec;
+    --ch-surface: #ffffff;
+    --ch-text: #1f2937;
+    --ch-muted: #6b7280;
+    --ch-radius: 14px;
+    --ch-shadow: 0 4px 18px rgba(17, 24, 39, .07);
+}
+
+body {
+    background: var(--ch-bg);
+    color: var(--ch-text);
+}
+
+/* ---------- Barra de navegación ---------- */
+.ch-navbar {
+    background: var(--ch-surface);
+    border-bottom: 1px solid var(--ch-border);
+}
+.ch-navbar .navbar-brand {
+    font-weight: 700;
+    color: var(--ch-primary);
+}
+.ch-navbar .nav-link {
+    color: var(--ch-text);
+    font-weight: 500;
+}
+.ch-navbar .nav-link:hover,
+.ch-navbar .dropdown-item:active {
+    color: var(--ch-primary);
+}
+.ch-navbar .dropdown-item:active {
+    background: var(--ch-primary);
+    color: #fff;
+}
+
+/* ---------- Banner y pie de página ---------- */
+.ch-banner {
+    background: linear-gradient(120deg, var(--ch-primary), var(--ch-secondary));
+}
+.ch-banner h1 {
+    font-size: 1.4rem;
+    margin: 0;
+}
+.ch-footer {
+    background: var(--ch-primary);
+}
+
+/* ---------- Tarjetas y formularios ---------- */
+.card {
+    border: 0;
+    border-radius: var(--ch-radius);
+    box-shadow: var(--ch-shadow);
+}
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--ch-border);
+}
+.form-control,
+.form-select {
+    border-radius: 10px;
+    border-color: var(--ch-border);
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ch-primary);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--ch-primary) 20%, transparent);
+}
+.ch-section-title {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ch-muted);
+    margin: 1.25rem 0 .75rem;
+}
+.ch-section-title:first-child {
+    margin-top: 0;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+    border-radius: 10px;
+}
+.btn-primary {
+    --bs-btn-bg: var(--ch-primary);
+    --bs-btn-border-color: var(--ch-primary);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--ch-primary) 85%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--ch-primary) 85%, black);
+    --bs-btn-active-bg: color-mix(in srgb, var(--ch-primary) 75%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--ch-primary) 75%, black);
+    --bs-btn-disabled-bg: var(--ch-primary);
+    --bs-btn-disabled-border-color: var(--ch-primary);
+}
+
+/* ---------- Perfil de tienda ---------- */
+.ch-color-input {
+    height: 46px;
+    padding: .25rem;
+    cursor: pointer;
+}
+.ch-preview {
+    border-radius: var(--ch-radius);
+    overflow: hidden;
+    border: 1px solid var(--ch-border);
+    background: var(--ch-surface);
+}
+.ch-preview-top {
+    padding: .75rem 1rem;
+    color: #fff;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.ch-preview-body {
+    padding: 1rem;
+}
+
+/* ---------- Configuración comercial ---------- */
+.ch-metodo-pago {
+    border: 1px solid var(--ch-border);
+    border-radius: 10px;
+    padding: .75rem 1rem .75rem 2.5rem;
+}
+.ch-metodo-pago:has(input:checked) {
+    border-color: var(--ch-primary);
+    background: color-mix(in srgb, var(--ch-primary) 8%, white);
+}
+
+/* ---------- Alertas de stock ---------- */
+.ch-alerta-resumen {
+    border-left: 5px solid #dc3545;
+}
+.ch-alerta-resumen.ch-sin-alertas {
+    border-left-color: var(--ch-primary);
+}

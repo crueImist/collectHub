@@ -41,4 +41,12 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Producto p WHERE p.idProducto = :idProducto AND p.empresa.idEmpresa = :idEmpresa")
     public Optional<Producto> buscarParaActualizar(Integer idProducto, Integer idEmpresa);
+    
+    @Query("SELECT p FROM Producto p "
+            + "WHERE p.empresa.idEmpresa = :idEmpresa "
+            + "AND p.activo = true "
+            + "AND p.stockMinimo > 0 "
+            + "AND p.existencias <= p.stockMinimo "
+            + "ORDER BY (p.existencias - p.stockMinimo) ASC, p.nombre ASC")
+    public List<Producto> listarBajoMinimo(Integer idEmpresa);
 }

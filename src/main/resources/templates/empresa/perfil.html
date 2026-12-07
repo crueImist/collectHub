@@ -6,14 +6,16 @@
         <header th:replace="~{general/fragmentos :: header}"></header>
 
         <section class="container py-4">
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6">
-                    <div class="card shadow-sm">
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-7">
+                    <div class="card">
                         <div class="card-body p-4">
-                            <h3 class="text-center mb-4">[[#{empresa.perfil.titulo}]]</h3>
+                            <h3 class="mb-4">[[#{empresa.perfil.titulo}]]</h3>
 
                             <form method="post" enctype="multipart/form-data"
                                   th:action="@{/empresa/perfil(_csrf=${_csrf.token})}" th:object="${form}">
+
+                                <div class="ch-section-title">[[#{empresa.perfil.identidad}]]</div>
                                 <div class="mb-3">
                                     <label for="identificadorEmpresa" class="form-label">[[#{empresa.perfil.identificador}]]</label>
                                     <input type="text" class="form-control" id="identificadorEmpresa"
@@ -25,21 +27,6 @@
                                     <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="correoContacto" class="form-label">[[#{plataforma.empresa.correo}]]</label>
-                                    <input type="email" class="form-control" id="correoContacto" th:field="*{correoContacto}" maxlength="100"/>
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('correoContacto')}" th:errors="*{correoContacto}"></div>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="telefonoContacto" class="form-label">[[#{plataforma.empresa.telefono}]]</label>
-                                    <input type="text" class="form-control" id="telefonoContacto" th:field="*{telefonoContacto}" maxlength="30"/>
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('telefonoContacto')}" th:errors="*{telefonoContacto}"></div>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="direccion" class="form-label">[[#{empresa.perfil.direccion}]]</label>
-                                    <input type="text" class="form-control" id="direccion" th:field="*{direccion}" maxlength="255"/>
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
-                                </div>
-                                <div class="mb-3">
                                     <label for="logo" class="form-label">[[#{plataforma.empresa.logo}]]</label>
                                     <div class="mb-2" th:if="${empresa.logoRuta != null}">
                                         <img th:src="${empresa.logoRuta}" alt="Logo" height="80" class="rounded border"/>
@@ -47,10 +34,74 @@
                                     <input type="file" class="form-control" id="logo" name="logo" accept="image/png,image/jpeg"/>
                                     <div class="form-text">[[#{plataforma.empresa.logo.ayuda}]]</div>
                                 </div>
-                                <button type="submit" class="btn btn-primary w-100">
+                                <div class="mb-3">
+                                    <label for="moneda" class="form-label">[[#{empresa.perfil.moneda}]]</label>
+                                    <select id="moneda" class="form-select" th:field="*{moneda}">
+                                        <option th:each="m : ${monedas}" th:value="${m}" th:text="#{${'moneda.' + m}}">Colón</option>
+                                    </select>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('moneda')}" th:errors="*{moneda}"></div>
+                                </div>
+
+                                <div class="ch-section-title">[[#{empresa.perfil.contacto}]]</div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="correoContacto" class="form-label">[[#{plataforma.empresa.correo}]]</label>
+                                        <input type="email" class="form-control" id="correoContacto" th:field="*{correoContacto}" maxlength="100"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('correoContacto')}" th:errors="*{correoContacto}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="telefonoContacto" class="form-label">[[#{plataforma.empresa.telefono}]]</label>
+                                        <input type="text" class="form-control" id="telefonoContacto" th:field="*{telefonoContacto}" maxlength="30"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('telefonoContacto')}" th:errors="*{telefonoContacto}"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="direccion" class="form-label">[[#{empresa.perfil.direccion}]]</label>
+                                    <input type="text" class="form-control" id="direccion" th:field="*{direccion}" maxlength="255"/>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+                                </div>
+
+                                <div class="ch-section-title">[[#{empresa.perfil.colores}]]</div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label for="colorPrimario" class="form-label">[[#{empresa.perfil.colorPrimario}]]</label>
+                                        <input type="color" class="form-control form-control-color w-100 ch-color-input"
+                                               id="colorPrimario" name="colorPrimario"
+                                               th:value="${form.colorPrimario != null} ? ${form.colorPrimario} : '#198754'"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('colorPrimario')}" th:errors="*{colorPrimario}"></div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label for="colorSecundario" class="form-label">[[#{empresa.perfil.colorSecundario}]]</label>
+                                        <input type="color" class="form-control form-control-color w-100 ch-color-input"
+                                               id="colorSecundario" name="colorSecundario"
+                                               th:value="${form.colorSecundario != null} ? ${form.colorSecundario} : '#0dcaf0'"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('colorSecundario')}" th:errors="*{colorSecundario}"></div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 mt-2">
                                     <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]
                                 </button>
                             </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <h5 class="mb-3">[[#{empresa.perfil.vistaPrevia}]]</h5>
+                            <div class="ch-preview">
+                                <div class="ch-preview-top" id="previewTop">
+                                    <img th:if="${empresa.logoRuta != null}" th:src="${empresa.logoRuta}" alt="Logo" height="28" class="rounded"/>
+                                    <span id="previewNombre" th:text="${empresa.nombre}">Tienda</span>
+                                </div>
+                                <div class="ch-preview-body">
+                                    <p class="text-muted small mb-3">[[#{plantilla.suTienda}]]</p>
+                                    <button type="button" class="btn btn-sm text-white" id="previewBoton">[[#{plantilla.catalogo}]]</button>
+                                    <span class="badge ms-2" id="previewBadge">[[#{plantilla.carrito}]]</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -59,5 +110,7 @@
 
         <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
         <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+        <script th:src="@{/js/modulos/empresa.js}"></script>
     </body>
 </html>
