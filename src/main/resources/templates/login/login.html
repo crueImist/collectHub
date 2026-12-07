@@ -41,6 +41,10 @@
                                     <input type="password" class="form-control" id="contrasena" name="contrasena"
                                            required="required"/>
                                 </div>
+                                <div class="text-end mb-3">
+                                    <a class="small"
+                                       th:href="${tiendaFija} ? @{/tienda/{id}/registro/recordar(id=${identificador})} : @{/registro/recordar}">[[#{login.olvido}]]</a>
+                                </div>
                                 <button type="submit" class="btn btn-primary w-100">
                                     [[#{login.ingresar}]] <i class="fa-solid fa-chevron-right"></i>
                                 </button>
