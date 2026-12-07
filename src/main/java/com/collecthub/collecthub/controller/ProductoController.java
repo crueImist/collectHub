@@ -54,7 +54,7 @@ public class ProductoController {
     @PostMapping("/guardar")
     public String guardar(@PathVariable String identificador, @Valid Producto producto,
             BindingResult bindingResult,
-            @RequestParam(value = "imagenes", required = false) List<MultipartFile> imagenes,
+            @RequestParam(value = "imagenFiles", required = false) List<MultipartFile> imagenes,
             RedirectAttributes redirectAttributes, Locale locale) {
 
         Optional<Empresa> empresa = productoService.getEmpresaActiva(identificador);
@@ -119,7 +119,7 @@ public class ProductoController {
     @PostMapping("/modificar")
     public String modificar(@PathVariable String identificador, @Valid Producto producto,
             BindingResult bindingResult,
-            @RequestParam(value = "imagenes", required = false) List<MultipartFile> imagenes,
+            @RequestParam(value = "imagenFiles", required = false) List<MultipartFile> imagenes,
             RedirectAttributes redirectAttributes, Locale locale) {
 
         Optional<Empresa> empresa = productoService.getEmpresaActiva(identificador);

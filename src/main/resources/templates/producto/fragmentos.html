@@ -89,7 +89,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="productoImagenes">[[#{producto.imagenes}]]</label>
-                            <input type="file" id="productoImagenes" name="imagenes" multiple accept="image/*"
+                            <input type="file" id="productoImagenes" name="imagenFiles" multiple accept="image/*"
                                    class="form-control"
                                    th:data-error-max="#{producto.imagenes.errorMax}"
                                    th:data-error-tamano="#{producto.imagenes.errorTamano}"/>
@@ -261,7 +261,7 @@
                         </div>
                         <div class="mb-3" th:if="${espaciosImagen > 0}">
                             <label for="productoImagenes">[[#{producto.imagenes.agregar(${espaciosImagen})}]]</label>
-                            <input type="file" id="productoImagenes" name="imagenes" multiple accept="image/*"
+                            <input type="file" id="productoImagenes" name="imagenFiles" multiple accept="image/*"
                                    class="form-control"
                                    th:data-error-max="#{producto.imagenes.errorMax}"
                                    th:data-error-tamano="#{producto.imagenes.errorTamano}"/>
