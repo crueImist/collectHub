@@ -6,9 +6,51 @@
         <header th:replace="~{general/fragmentos :: header}"/>
 
         <section class="container my-5">
-            <div class="p-5 bg-light rounded-3 text-center">
-                <h2 class="display-5 fw-bold">[[#{index.bienvenida}]]</h2>
-                <p class="lead">[[#{index.descripcion}]]</p>
+            <div class="p-5 bg-light rounded-3">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start">
+                        <h2 class="display-5 fw-bold">[[#{index.bienvenida}]]</h2>
+                        <p class="lead">[[#{index.descripcion}]]</p>
+                        <a th:href="@{/tienda}" class="btn btn-primary">
+                            <i class="fa-solid fa-store"></i> [[#{index.verTiendas}]]
+                        </a>
+                    </div>
+                    <div class="col-md-6 mt-4 mt-md-0">
+                        <img th:src="@{/img/inicio/vitrina.svg}" class="img-fluid" th:alt="#{index.bienvenida}"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container mb-5">
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <img th:src="@{/img/inicio/tiendas.svg}" class="card-img-top p-3" th:alt="#{index.tiendas}"/>
+                        <div class="card-body">
+                            <h5 class="card-title">[[#{index.tiendas}]]</h5>
+                            <p class="card-text">[[#{index.tiendas.texto}]]</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <img th:src="@{/img/inicio/catalogo.svg}" class="card-img-top p-3" th:alt="#{index.catalogo}"/>
+                        <div class="card-body">
+                            <h5 class="card-title">[[#{index.catalogo}]]</h5>
+                            <p class="card-text">[[#{index.catalogo.texto}]]</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 text-center">
+                        <img th:src="@{/img/inicio/compra.svg}" class="card-img-top p-3" th:alt="#{index.compra}"/>
+                        <div class="card-body">
+                            <h5 class="card-title">[[#{index.compra}]]</h5>
+                            <p class="card-text">[[#{index.compra.texto}]]</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 

@@ -133,7 +133,7 @@
                             </thead>
                             <tbody>
                                 <tr th:each="p : ${productos}">
-                                    <td><img th:if="${p.rutaImagen != null}" th:src="${p.rutaImagen}"
+                                    <td><img th:src="${p.rutaImagen != null} ? ${p.rutaImagen} : @{/img/sin-imagen.svg}"
                                              th:alt="${p.nombre}" height="60"/></td>
                                     <td>[[${p.codigo}]]</td>
                                     <td>[[${p.nombre}]]</td>

@@ -18,7 +18,7 @@
                             </thead>
                             <tbody>
                                 <tr th:each="d : ${deseos}">
-                                    <td><img th:if="${d.producto.rutaImagen != null}" th:src="${d.producto.rutaImagen}"
+                                    <td><img th:src="${d.producto.rutaImagen != null} ? ${d.producto.rutaImagen} : @{/img/sin-imagen.svg}"
                                              th:alt="${d.producto.nombre}" height="50"/></td>
                                     <td>
                                         <a th:href="@{/tienda/{id}/catalogo/producto/{idp}(id=${sesion.identificadorEmpresa}, idp=${d.producto.idProducto})}"

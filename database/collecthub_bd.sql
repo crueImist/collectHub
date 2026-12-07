@@ -397,6 +397,7 @@ INSERT INTO ruta (ruta,requiere_rol) VALUES
  ('/fav/**',false),
  ('/js/**',false),
  ('/css/**',false),
+ ('/img/**',false),
  ('/webjars/**',false);
 
 -- Inserción de constantes de la aplicación

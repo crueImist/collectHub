@@ -76,7 +76,7 @@
                             </thead>
                             <tbody>
                                 <tr th:each="p : ${productos}">
-                                    <td><img th:if="${p.rutaImagen != null}" th:src="${p.rutaImagen}"
+                                    <td><img th:src="${p.rutaImagen != null} ? ${p.rutaImagen} : @{/img/sin-imagen.svg}"
                                              th:alt="${p.nombre}" height="50"/></td>
                                     <td>[[${p.codigo}]]</td>
                                     <td>[[${p.nombre}]]</td>
@@ -202,7 +202,7 @@
                             </thead>
                             <tbody>
                                 <tr th:each="p : ${alertas}" th:classappend="${p.existencias == 0} ? 'table-danger' : 'table-warning'">
-                                    <td><img th:if="${p.rutaImagen != null}" th:src="${p.rutaImagen}" th:alt="${p.nombre}" height="50"/></td>
+                                    <td><img th:src="${p.rutaImagen != null} ? ${p.rutaImagen} : @{/img/sin-imagen.svg}" th:alt="${p.nombre}" height="50"/></td>
                                     <td>[[${p.codigo}]]</td>
                                     <td>[[${p.nombre}]]</td>
                                     <td class="text-center fw-bold">[[${p.existencias}]]</td>
