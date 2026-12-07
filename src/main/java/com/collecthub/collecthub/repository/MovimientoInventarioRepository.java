@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MovimientoInventarioRepository extends JpaRepository<MovimientoInventario, Integer> {
 
+    // El historial de inventario no se borra: si existe, el producto se inactiva en lugar de eliminarse (HU-16)
+    boolean existsByProductoIdProducto(Integer idProducto);
+
     
     @Query("SELECT m FROM MovimientoInventario m "
             + "WHERE m.empresa.idEmpresa = :idEmpresa AND m.producto.idProducto = :idProducto "

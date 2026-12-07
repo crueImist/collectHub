@@ -128,6 +128,7 @@
                                     <th>[[#{producto.precio}]]</th>
                                     <th>[[#{producto.existencias}]]</th>
                                     <th>[[#{producto.activo}]]</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -142,6 +143,19 @@
                                     </td>
                                     <td class="text-center">[[${p.existencias}]]</td>
                                     <td th:text="${p.activo} ? #{producto.estado.activa} : #{producto.estado.inactiva}"></td>
+                                    <!-- HU-16: modificar (incluye desactivar) y eliminar -->
+                                    <td class="text-nowrap">
+                                        <a th:href="@{/tienda/{id}/producto/modificar/{idp}(id=${identificador}, idp=${p.idProducto})}"
+                                           class="btn btn-success btn-sm">
+                                            <i class="fas fa-pencil"></i> [[#{accion.actualizar}]]
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${p.idProducto}"
+                                                th:data-bs-descripcion="${p.nombre}">
+                                            <i class="fas fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -159,6 +173,112 @@
                     <h4 class="fs-2"><i class="fas fa-layer-group"></i> [[${totalProductos}]]</h4>
                 </div>
             </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- 3 Fragmento para modificar un producto (HU-16). Las existencias se cambian en Inventario (HU-13) -->
+<section th:fragment="editar" class="p-3">
+    <div class="row p-3 justify-content-center">
+        <div class="col-md-9">
+            <form method="post" enctype="multipart/form-data"
+                  th:action="@{/tienda/{id}/producto/modificar(id=${identificador},_csrf=${_csrf.token})}"
+                  th:object="${producto}">
+                <input type="hidden" th:field="*{idProducto}"/>
+                <!-- Se envía solo para pasar la validación; el servicio no lo cambia -->
+                <input type="hidden" th:field="*{existencias}"/>
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">[[#{producto.modificar}]] - [[${producto.nombre}]]</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="codigo">[[#{producto.codigo}]]</label>
+                                <input type="text" class="form-control" th:field="*{codigo}" maxlength="30" required/>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <label for="nombre">[[#{producto.nombre}]]</label>
+                                <input type="text" class="form-control" th:field="*{nombre}" maxlength="100" required/>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="categoria">[[#{producto.categoria}]]</label>
+                                <select id="categoria" name="categoria.idCategoria" class="form-select" required>
+                                    <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                                            th:text="${c.descripcion}"
+                                            th:selected="${c.idCategoria == producto.categoria.idCategoria}">Categoría</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="serieFranquicia">[[#{producto.serie}]]</label>
+                                <input type="text" class="form-control" th:field="*{serieFranquicia}" maxlength="100"/>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fabricante">[[#{producto.fabricante}]]</label>
+                                <input type="text" class="form-control" th:field="*{fabricante}" maxlength="100"/>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="escala">[[#{producto.escala}]]</label>
+                                <input type="text" class="form-control" th:field="*{escala}" maxlength="20"/>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion">[[#{producto.descripcion}]]</label>
+                            <textarea class="form-control" th:field="*{descripcion}" rows="3" maxlength="5000"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="precio">[[#{producto.precio}]]</label>
+                                <input type="number" class="form-control" th:field="*{precio}" min="0.01" step="0.01" required/>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>[[#{producto.existencias}]]</label>
+                                <input type="number" class="form-control" th:value="${producto.existencias}" disabled/>
+                                <small class="text-muted">[[#{producto.existencias.ayuda}]]</small>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="stockMinimo">[[#{producto.stockMinimo}]]</label>
+                                <input type="number" class="form-control" th:field="*{stockMinimo}" min="0" step="1" required/>
+                            </div>
+                        </div>
+                        <!-- Desactivar: el producto deja de verse en el catálogo pero se conserva -->
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" th:field="*{activo}"/>
+                            <label class="form-check-label" th:for="${#ids.prev('activo')}">[[#{producto.activo}]]</label>
+                            <br/><small class="text-muted">[[#{producto.activo.ayuda}]]</small>
+                        </div>
+                        <div class="mb-3" th:if="${imagenes != null and !imagenes.empty}">
+                            <label>[[#{producto.imagenes.actuales}]]</label>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                <img th:each="i : ${imagenes}" th:src="${i.rutaImagen}" th:alt="${producto.nombre}"
+                                     class="img-thumbnail" style="height: 90px;"/>
+                            </div>
+                        </div>
+                        <div class="mb-3" th:if="${espaciosImagen > 0}">
+                            <label for="productoImagenes">[[#{producto.imagenes.agregar(${espaciosImagen})}]]</label>
+                            <input type="file" id="productoImagenes" name="imagenes" multiple accept="image/*"
+                                   class="form-control"
+                                   th:data-error-max="#{producto.imagenes.errorMax}"
+                                   th:data-error-tamano="#{producto.imagenes.errorTamano}"/>
+                            <div id="productoPreviews" class="mt-2"></div>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <a class="btn btn-outline-secondary"
+                           th:href="@{/tienda/{id}/producto/listado(id=${identificador})}">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-floppy-disk"></i> [[#{accion.guardar}]]
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </section>

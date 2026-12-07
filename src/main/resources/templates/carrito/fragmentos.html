@@ -67,7 +67,11 @@
                     <p class="mb-0">[[#{carrito.unidades(${unidades})}]]</p>
                 </div>
             </div>
-            <div class="d-grid">
+            <div class="d-grid gap-2">
+                <!-- HU-11: pasar al pago -->
+                <a th:if="${detalles != null and !detalles.empty}" class="btn btn-success" th:href="@{/carrito/pagar}">
+                    <i class="fa-solid fa-credit-card"></i> [[#{pago.proceder}]]
+                </a>
                 <a class="btn btn-outline-primary"
                    th:href="@{/tienda/{id}/catalogo(id=${sesion.identificadorEmpresa})}">
                     <i class="fa-solid fa-arrow-left"></i> [[#{carrito.seguirComprando}]]
@@ -75,4 +79,70 @@
             </div>
         </div>
     </div>
+</section>
+
+
+<!-- 2 Fragmento del pago (HU-11): dirección de entrega, método de pago y resumen con impuesto y envío -->
+<section th:fragment="pago" class="p-3">
+    <form method="post" th:action="@{/carrito/pagar}">
+        <div class="row p-3">
+            <div class="col-md-7">
+                <div class="card p-2 mb-3">
+                    <div class="card-header"><h4>[[#{pago.titulo}]]</h4></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="direccionEntrega" class="form-label">[[#{pedido.direccion}]]</label>
+                            <textarea id="direccionEntrega" name="direccionEntrega" class="form-control" rows="3"
+                                      maxlength="255" required="required"
+                                      th:placeholder="#{pago.direccion.ayuda}"></textarea>
+                        </div>
+                        <label class="form-label">[[#{pedido.metodoPago}]]</label>
+                        <div th:each="m, estado : ${metodosPago}" class="form-check">
+                            <input class="form-check-input" type="radio" name="metodoPago"
+                                   th:id="${'metodo' + estado.index}" th:value="${m}"
+                                   th:checked="${estado.first}" required="required"/>
+                            <label class="form-check-label" th:for="${'metodo' + estado.index}"
+                                   th:text="#{${'pago.metodo.' + m}}">Tarjeta</label>
+                        </div>
+                        <p class="text-muted small mt-3 mb-0">[[#{pago.simulado}]]</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card mb-3">
+                    <div class="card-header"><h5 class="mb-0">[[#{pago.resumen}]]</h5></div>
+                    <ul class="list-group list-group-flush">
+                        <li th:each="d : ${detalles}" class="list-group-item d-flex justify-content-between">
+                            <span>[[${d.cantidad}]] × [[${d.producto.nombre}]]</span>
+                            <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(d.subtotal, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>[[#{carrito.subtotal}]]</span>
+                            <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(resumen.subtotal, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>[[#{pedido.impuesto}]] ([[${resumen.impuestoPorcentaje}]]%)</span>
+                            <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(resumen.impuesto, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>[[#{pedido.envio}]]</span>
+                            <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(resumen.costoEnvio, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-success text-white fw-bold">
+                            <span>[[#{pedido.total}]]</span>
+                            <span>[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(resumen.total, 1, 'POINT', 2, 'COMMA')}]]</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg" th:disabled="${metodosPago == null or metodosPago.empty}">
+                        <i class="fa-solid fa-lock"></i> [[#{pago.confirmar}]]
+                    </button>
+                    <a class="btn btn-outline-secondary" th:href="@{/carrito}">
+                        <i class="fa-solid fa-arrow-left"></i> [[#{pago.volverCarrito}]]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
 </section>

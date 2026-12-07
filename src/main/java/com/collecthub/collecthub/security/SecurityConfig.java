@@ -31,7 +31,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                 
                 .requestMatchers("/", "/index", "/login", "/403", "/error",
-                        "/tienda", "/tienda/*/catalogo", "/tienda/*/login", "/tienda/*/registro",
+                        "/tienda", "/tienda/*/catalogo", "/tienda/*/catalogo/producto/*", "/tienda/*/login", "/tienda/*/registro",
                         "/registro/**", "/tienda/*/registro/recordar",
                         "/errores/**", "/fav/**", "/js/**", "/css/**", "/webjars/**").permitAll()
                 
@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .requestMatchers("/inventario/**")
                 .hasAnyRole(Rol.ADMIN_EMPRESA, Rol.INVENTARIO, Rol.CONSULTA)
                 .requestMatchers("/pedido/**").hasAnyRole(Rol.ADMIN_EMPRESA, Rol.VENTAS)
-                .requestMatchers("/carrito/**", "/mis-pedidos/**").hasRole(Rol.CLIENTE)
+                .requestMatchers("/carrito/**", "/mis-pedidos/**", "/deseos/**").hasRole(Rol.CLIENTE)
                 .requestMatchers("/cliente/**").hasAnyRole(Rol.ADMIN_EMPRESA, Rol.VENTAS)
                 
                 .anyRequest().authenticated())

@@ -14,6 +14,9 @@ public interface DetallePedidoRepository extends JpaRepository<DetallePedido, In
     // ---- Ya existía en el código pendiente de HU-10 a 12 (carrito y pedidos) ----
     List<DetallePedido> findByPedidoIdPedido(Integer idPedido);
 
+    // RN-11: un producto con pedidos no se elimina, se inactiva (HU-16)
+    boolean existsByProductoIdProducto(Integer idProducto);
+
     // ---- HU-19 y HU-20: líneas de un pedido con su producto, ordenadas por nombre ----
     @Query("SELECT d FROM DetallePedido d JOIN FETCH d.producto p "
             + "WHERE d.pedido.idPedido = :idPedido ORDER BY p.nombre ASC")

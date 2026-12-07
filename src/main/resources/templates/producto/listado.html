@@ -7,6 +7,7 @@
 
         <section th:replace="~{producto/fragmentos :: formulario}"></section>
         <section th:replace="~{producto/fragmentos :: listado}"></section>
+        <section th:replace="~{general/fragmentos :: confirmarEliminar(@{/tienda/{id}/producto/eliminar(id=${identificador})}, 'idProducto')}"></section>
 
         <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
         <footer th:replace="~{general/fragmentos :: footer}"></footer>

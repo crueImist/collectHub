@@ -62,7 +62,10 @@
                     <i th:if="${p.rutaImagen == null}" class="fa-solid fa-image fa-3x text-muted"></i>
                 </div>
                 <div class="card-header bg-white">
-                    <h5 class="card-title text-center text-truncate mb-0" th:text="${p.nombre}">Nombre</h5>
+                    <h5 class="card-title text-center text-truncate mb-0">
+                        <a class="text-decoration-none text-reset" th:text="${p.nombre}"
+                           th:href="@{/tienda/{id}/catalogo/producto/{idp}(id=${identificador}, idp=${p.idProducto})}">Nombre</a>
+                    </h5>
                 </div>
                 <div class="card-body">
                     <span class="badge text-bg-secondary mb-2" th:text="${p.categoria.descripcion}">Categoría</span>
@@ -72,6 +75,11 @@
                         <span th:if="${p.fabricante != null}" th:text="${p.fabricante}">Fabricante</span>
                         <span th:if="${p.escala != null}"> · [[${p.escala}]]</span>
                     </p>
+                    <!-- HU-17: ver el detalle del producto -->
+                    <a class="btn btn-outline-secondary btn-sm mt-2"
+                       th:href="@{/tienda/{id}/catalogo/producto/{idp}(id=${identificador}, idp=${p.idProducto})}">
+                        <i class="fa-solid fa-eye"></i> [[#{producto.verDetalle}]]
+                    </a>
                 </div>
                 <div class="card-footer bg-white d-flex justify-content-between align-items-center">
                     <span class="text-success h5 mb-0">
@@ -98,5 +106,104 @@
     </div>
     <div class="text-center p-4" th:if="${productos == null or productos.empty}">
         <span>[[#{catalogo.sinResultados}]]</span>
+    </div>
+</section>
+
+
+<!-- Fragmento 3: detalle de un producto con galería de imágenes (HU-17) -->
+<section th:fragment="detalle" class="container py-4">
+    <a th:href="@{/tienda/{id}/catalogo(id=${identificador})}" class="btn btn-outline-secondary mb-3">
+        <i class="fa-solid fa-arrow-left"></i> [[#{catalogo.volver}]]
+    </a>
+    <div class="row g-4">
+        <!-- Galería -->
+        <div class="col-md-6">
+            <div th:if="${imagenes != null and !imagenes.empty}" id="galeriaProducto"
+                 class="carousel slide border rounded bg-light" data-bs-ride="false">
+                <div class="carousel-inner">
+                    <div th:each="i, estado : ${imagenes}" class="carousel-item"
+                         th:classappend="${estado.first} ? 'active'">
+                        <div class="d-flex justify-content-center align-items-center p-3" style="height: 400px;">
+                            <img th:src="${i.rutaImagen}" th:alt="${producto.nombre}"
+                                 class="img-fluid" style="max-height: 100%; object-fit: contain;"/>
+                        </div>
+                    </div>
+                </div>
+                <th:block th:if="${imagenes.size() > 1}">
+                    <button class="carousel-control-prev" type="button" data-bs-target="#galeriaProducto" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon bg-dark rounded"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#galeriaProducto" data-bs-slide="next">
+                        <span class="carousel-control-next-icon bg-dark rounded"></span>
+                    </button>
+                </th:block>
+            </div>
+            <div th:if="${imagenes != null and imagenes.size() > 1}" class="d-flex flex-wrap gap-2 mt-2">
+                <img th:each="i, estado : ${imagenes}" th:src="${i.rutaImagen}" th:alt="${producto.nombre}"
+                     class="img-thumbnail" style="height: 70px; cursor: pointer;"
+                     data-bs-target="#galeriaProducto" th:data-bs-slide-to="${estado.index}"/>
+            </div>
+            <div th:if="${imagenes == null or imagenes.empty}"
+                 class="d-flex justify-content-center align-items-center border rounded bg-light" style="height: 400px;">
+                <img th:if="${producto.rutaImagen != null}" th:src="${producto.rutaImagen}" th:alt="${producto.nombre}"
+                     class="img-fluid" style="max-height: 100%;"/>
+                <i th:if="${producto.rutaImagen == null}" class="fa-solid fa-image fa-5x text-muted"></i>
+            </div>
+        </div>
+
+        <!-- Información -->
+        <div class="col-md-6">
+            <span class="badge text-bg-secondary mb-2" th:text="${producto.categoria.descripcion}">Categoría</span>
+            <h2 th:text="${producto.nombre}">Nombre</h2>
+            <p class="text-success fs-3 mb-2">
+                [[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(producto.precio, 1, 'POINT', 2, 'COMMA')}]]
+            </p>
+            <p>
+                <span th:if="${producto.existencias > 0}" class="badge text-bg-success fs-6"
+                      th:text="#{catalogo.unidades(${producto.existencias})}">10 unidades</span>
+                <span th:unless="${producto.existencias > 0}" class="badge text-bg-danger fs-6">[[#{catalogo.agotado}]]</span>
+            </p>
+            <p th:if="${producto.descripcion != null}" th:text="${producto.descripcion}" style="white-space: pre-line;">Descripción</p>
+
+            <h5 class="mt-4">[[#{producto.caracteristicas}]]</h5>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><th>[[#{producto.codigo}]]</th><td>[[${producto.codigo}]]</td></tr>
+                    <tr th:if="${producto.serieFranquicia != null}"><th>[[#{producto.serie}]]</th><td>[[${producto.serieFranquicia}]]</td></tr>
+                    <tr th:if="${producto.fabricante != null}"><th>[[#{producto.fabricante}]]</th><td>[[${producto.fabricante}]]</td></tr>
+                    <tr th:if="${producto.escala != null}"><th>[[#{producto.escala}]]</th><td>[[${producto.escala}]]</td></tr>
+                    <tr><th>[[#{producto.categoria}]]</th><td>[[${producto.categoria.descripcion}]]</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Comprar y lista de deseos: solo clientes de esta tienda (HU-10 y HU-24) -->
+            <div th:if="${clienteDeTienda}" class="d-flex flex-wrap gap-2">
+                <form th:if="${producto.existencias > 0}" method="post" th:action="@{/carrito/agregar}" class="d-flex gap-2">
+                    <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+                    <input type="number" name="cantidad" value="1" min="1" th:max="${producto.existencias}" step="1"
+                           class="form-control" style="width: 90px;" required="required"/>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-cart-plus"></i> [[#{carrito.agregar}]]
+                    </button>
+                </form>
+                <form th:unless="${enDeseos}" method="post" th:action="@{/deseos/agregar}">
+                    <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="fa-regular fa-heart"></i> [[#{deseos.agregar}]]
+                    </button>
+                </form>
+                <form th:if="${enDeseos}" method="post" th:action="@{/deseos/eliminar}">
+                    <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+                    <input type="hidden" name="origen" value="detalle"/>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa-solid fa-heart"></i> [[#{deseos.quitar}]]
+                    </button>
+                </form>
+            </div>
+            <p th:unless="${clienteDeTienda}" class="text-muted small">
+                [[#{catalogo.ingresarParaComprar}]]
+                <a th:href="@{/tienda/{id}/login(id=${identificador})}">[[#{login.login}]]</a>
+            </p>
+        </div>
     </div>
 </section>

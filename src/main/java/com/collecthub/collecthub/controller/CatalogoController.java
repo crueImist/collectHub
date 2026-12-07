@@ -2,6 +2,9 @@ package com.collecthub.collecthub.controller;
 
 import com.collecthub.collecthub.domain.Empresa;
 import com.collecthub.collecthub.domain.Producto;
+import com.collecthub.collecthub.domain.Rol;
+import com.collecthub.collecthub.security.UsuarioSesion;
+import com.collecthub.collecthub.service.ListaDeseoService;
 import com.collecthub.collecthub.service.ProductoService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -9,6 +12,7 @@ import java.util.Locale;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CatalogoController {
 
     private final ProductoService productoService;
+    private final ListaDeseoService listaDeseoService;
     private final MessageSource messageSource;
 
     
@@ -74,5 +79,37 @@ public class CatalogoController {
         model.addAttribute("precioMax", precioMax);
         model.addAttribute("soloDisponibles", soloDisponibles);
         return "catalogo/listado";
+    }
+
+    // HU-17: detalle del producto con galería, descripción, características y stock
+    @GetMapping("/{identificador}/catalogo/producto/{idProducto}")
+    public String detalle(@PathVariable String identificador, @PathVariable Integer idProducto,
+            @AuthenticationPrincipal UsuarioSesion sesion,
+            Model model, RedirectAttributes redirectAttributes, Locale locale) {
+
+        Optional<Empresa> empresa = productoService.getEmpresaActiva(identificador);
+        if (empresa.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage("tienda.error01", null, locale));
+            return "redirect:/tienda";
+        }
+        Optional<Producto> producto = productoService.getProductoActivo(idProducto, empresa.get().getIdEmpresa());
+        if (producto.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage("producto.error01", null, locale));
+            return "redirect:/tienda/" + identificador + "/catalogo";
+        }
+        // Solo un cliente de esta misma tienda puede comprar o guardar el producto en su lista
+        boolean clienteDeTienda = sesion != null && sesion.tieneRol(Rol.CLIENTE)
+                && identificador.equals(sesion.getIdentificadorEmpresa());
+
+        model.addAttribute("empresa", empresa.get());
+        model.addAttribute("identificador", identificador);
+        model.addAttribute("producto", producto.get());
+        model.addAttribute("imagenes", productoService.getImagenes(idProducto));
+        model.addAttribute("clienteDeTienda", clienteDeTienda);
+        model.addAttribute("enDeseos", clienteDeTienda
+                && listaDeseoService.estaEnLista(sesion.getIdUsuario(), idProducto));
+        return "catalogo/detalle";
     }
 }

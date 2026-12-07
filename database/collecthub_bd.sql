@@ -376,6 +376,7 @@ INSERT INTO ruta (ruta, id_rol)
    UNION ALL SELECT '/pedido/**',             'VENTAS'
    UNION ALL SELECT '/carrito/**',            'CLIENTE'
    UNION ALL SELECT '/mis-pedidos/**',        'CLIENTE'
+   UNION ALL SELECT '/deseos/**',             'CLIENTE'
    UNION ALL SELECT '/cliente/**',            'ADMIN_EMPRESA'
    UNION ALL SELECT '/cliente/**',            'VENTAS'
  ) x
@@ -387,6 +388,7 @@ INSERT INTO ruta (ruta,requiere_rol) VALUES
  ('/index',false),
  ('/tienda',false),
  ('/tienda/*/catalogo',false),
+ ('/tienda/*/catalogo/producto/*',false),
  ('/login',false),
  ('/registro/**',false),
  ('/tienda/*/registro/recordar',false),
