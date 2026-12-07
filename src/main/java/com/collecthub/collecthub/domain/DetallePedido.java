@@ -1,20 +1,26 @@
 package com.collecthub.collecthub.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-/**
- * Línea de un pedido. Guarda el precio que tenía el producto al comprar (RN-10).
- */
+/** Tabla pedido_detalle de collecthub_bd.sql (equivale a la tabla venta de Tienda). */
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "pedido_detalle",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"id_pedido", "id_producto"}))
-public class PedidoDetalle implements Serializable {
+@Table(name = "pedido_detalle")
+public class DetallePedido implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -23,21 +29,22 @@ public class PedidoDetalle implements Serializable {
     @Column(name = "id_pedido_detalle")
     private Integer idPedidoDetalle;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "id_pedido", nullable = false)
     private Pedido pedido;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "id_producto", nullable = false)
     private Producto producto;
 
+    // Precio que tenía el producto al momento de la compra (RN-10)
     @Column(name = "precio_historico", nullable = false, precision = 12, scale = 2)
     private BigDecimal precioHistorico;
 
     @Column(nullable = false)
     private Integer cantidad;
 
-    @Transient
+    // Subtotal de la línea con el precio histórico (HU-19 y HU-20)
     public BigDecimal getSubtotal() {
         return precioHistorico.multiply(BigDecimal.valueOf(cantidad));
     }

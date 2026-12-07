@@ -34,9 +34,18 @@ public class InventarioController {
         List<Producto> productos = inventarioService.getProductos(sesion.getIdEmpresa());
         model.addAttribute("productos", productos);
         model.addAttribute("totalProductos", productos.size());
+        model.addAttribute("totalAlertas", inventarioService.getAlertas(sesion.getIdEmpresa()).size());
         return "inventario/listado";
     }
 
+    @GetMapping("/alertas")
+    public String alertas(@AuthenticationPrincipal UsuarioSesion sesion, Model model) {
+        List<Producto> alertas = inventarioService.getAlertas(sesion.getIdEmpresa());
+        model.addAttribute("alertas", alertas);
+        model.addAttribute("totalAlertas", alertas.size());
+        return "inventario/alertas";
+    }
+    
     @GetMapping("/historial/{idProducto}")
     public String historial(@AuthenticationPrincipal UsuarioSesion sesion,
             @PathVariable Integer idProducto, Model model,

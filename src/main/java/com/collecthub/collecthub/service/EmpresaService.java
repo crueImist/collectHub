@@ -3,6 +3,7 @@ package com.collecthub.collecthub.service;
 import com.collecthub.collecthub.domain.Empresa;
 import com.collecthub.collecthub.domain.Rol;
 import com.collecthub.collecthub.dto.PerfilEmpresaForm;
+import com.collecthub.collecthub.dto.ConfiguracionComercialForm;
 import com.collecthub.collecthub.dto.RegistroEmpresaForm;
 import com.collecthub.collecthub.repository.EmpresaRepository;
 import java.io.IOException;
@@ -83,6 +84,9 @@ public class EmpresaService {
         empresa.setCorreoContacto(vacioANulo(form.getCorreoContacto()));
         empresa.setTelefonoContacto(vacioANulo(form.getTelefonoContacto()));
         empresa.setDireccion(vacioANulo(form.getDireccion()));
+        empresa.setMoneda(Empresa.MONEDAS.contains(form.getMoneda()) ? form.getMoneda() : empresa.getMoneda());
+        empresa.setColorPrimario(vacioANulo(form.getColorPrimario()));
+        empresa.setColorSecundario(vacioANulo(form.getColorSecundario()));
         empresaRepository.save(empresa);
 
         if (logo != null && !logo.isEmpty()) {
@@ -91,6 +95,22 @@ public class EmpresaService {
         return true;
     }
 
+    
+    @Transactional
+    public boolean actualizarConfiguracion(Integer idEmpresa, ConfiguracionComercialForm form) {
+        if (form.getMetodosPago() == null || form.getMetodosPago().isEmpty()
+                || !Empresa.METODOS_PAGO_DISPONIBLES.containsAll(form.getMetodosPago())) {
+            return false;
+        }
+        Empresa empresa = getEmpresa(idEmpresa);
+        empresa.setImpuestoPorcentaje(form.getImpuestoPorcentaje());
+        empresa.setCostoEnvio(form.getCostoEnvio());
+        empresa.setMetodosPago(String.join(",", Empresa.METODOS_PAGO_DISPONIBLES.stream()
+                .filter(form.getMetodosPago()::contains).toList()));
+        empresaRepository.save(empresa);
+        return true;
+    }
+    
     
     private boolean guardarLogo(Empresa empresa, MultipartFile logo) {
         try {

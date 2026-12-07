@@ -8,7 +8,8 @@ import java.util.List;
 import lombok.*;
 
 /**
- * Pedido de un cliente (equivale a la factura de TechShop). Se consulta en HU-19 y HU-20.
+ * Tabla pedido de collecthub_bd.sql (la transacción principal del sistema; equivale a la factura de TechShop).
+ * La usan los reportes (HU-21), el historial del cliente (HU-19) y los clientes para ventas (HU-20).
  */
 @Getter
 @Setter
@@ -24,18 +25,20 @@ public class Pedido implements Serializable {
     @Column(name = "id_pedido")
     private Integer idPedido;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "id_empresa", nullable = false)
     private Empresa empresa;
 
-    @ManyToOne
+    // El cliente que compró
+    @ManyToOne(optional = false)
     @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
 
+    @Column(nullable = false)
     private LocalDateTime fecha;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 30)
     private EstadoPedido estado = EstadoPedido.PENDIENTE;
 
     @Column(name = "direccion_entrega", nullable = false, length = 255)
@@ -56,6 +59,14 @@ public class Pedido implements Serializable {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
 
+    // Líneas del pedido
     @OneToMany(mappedBy = "pedido")
-    private List<PedidoDetalle> detalles;
+    private List<DetallePedido> detalles;
+
+    @PrePersist
+    public void prePersist() {
+        if (fecha == null) {
+            fecha = LocalDateTime.now();
+        }
+    }
 }

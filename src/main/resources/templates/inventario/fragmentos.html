@@ -47,6 +47,14 @@
 
 <!-- 2 Fragmento para consultar el inventario de la empresa -->
 <section th:fragment="listado" class="p-3">
+    <div class="row px-3" th:if="${totalAlertas != null and totalAlertas > 0}">
+        <div class="col-12">
+            <div class="alert alert-danger d-flex justify-content-between align-items-center mb-0" role="alert">
+                <span><i class="fa-solid fa-triangle-exclamation"></i> [[#{inventario.alertas.resumen(${totalAlertas})}]]</span>
+                <a class="btn btn-sm btn-danger" th:href="@{/inventario/alertas}">[[#{inventario.alertas.ver}]]</a>
+            </div>
+        </div>
+    </div>
     <div class="row p-3">
         <div class="col-md-9">
             <div class="card p-2">
@@ -61,6 +69,7 @@
                                     <th>[[#{producto.nombre}]]</th>
                                     <th>[[#{producto.categoria}]]</th>
                                     <th class="text-center">[[#{producto.existencias}]]</th>
+                                    <th class="text-center">[[#{inventario.minimo}]]</th>
                                     <th>[[#{producto.activo}]]</th>
                                     <th></th>
                                 </tr>
@@ -73,8 +82,10 @@
                                     <td>[[${p.nombre}]]</td>
                                     <td>[[${p.categoria.descripcion}]]</td>
                                     <td class="text-center">
-                                        <span class="badge fs-6" th:classappend="${p.existencias > 0} ? 'text-bg-success' : 'text-bg-danger'">[[${p.existencias}]]</span>
+                                        <span class="badge fs-6"
+                                              th:classappend="${p.existencias == 0} ? 'text-bg-danger' : (${p.stockMinimo > 0 and p.existencias <= p.stockMinimo} ? 'text-bg-warning' : 'text-bg-success')">[[${p.existencias}]]</span>
                                     </td>
+                                    <td class="text-center text-muted">[[${p.stockMinimo}]]</td>
                                     <td th:text="${p.activo} ? #{producto.estado.activa} : #{producto.estado.inactiva}"></td>
                                     <td class="text-end">
                                         <button type="button" class="btn btn-warning btn-sm"
@@ -155,6 +166,65 @@
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4 Fragmento con los productos que llegaron a su stock mínimo -->
+<section th:fragment="alertas" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-10">
+            <div class="card p-2 ch-alerta-resumen mb-3" th:classappend="${totalAlertas == 0} ? 'ch-sin-alertas'">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="fa-solid fs-1" th:classappend="${totalAlertas == 0} ? 'fa-circle-check text-success' : 'fa-triangle-exclamation text-danger'"></i>
+                    <div>
+                        <h4 class="mb-0">[[#{inventario.alertas.titulo}]]</h4>
+                        <span class="text-muted" th:if="${totalAlertas > 0}">[[#{inventario.alertas.resumen(${totalAlertas})}]]</span>
+                        <span class="text-muted" th:if="${totalAlertas == 0}">[[#{inventario.alertas.vacio}]]</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-2" th:if="${totalAlertas > 0}">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>[[#{producto.foto}]]</th>
+                                    <th>[[#{producto.codigo}]]</th>
+                                    <th>[[#{producto.nombre}]]</th>
+                                    <th class="text-center">[[#{producto.existencias}]]</th>
+                                    <th class="text-center">[[#{inventario.minimo}]]</th>
+                                    <th>[[#{inventario.estado}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${alertas}" th:classappend="${p.existencias == 0} ? 'table-danger' : 'table-warning'">
+                                    <td><img th:if="${p.rutaImagen != null}" th:src="${p.rutaImagen}" th:alt="${p.nombre}" height="50"/></td>
+                                    <td>[[${p.codigo}]]</td>
+                                    <td>[[${p.nombre}]]</td>
+                                    <td class="text-center fw-bold">[[${p.existencias}]]</td>
+                                    <td class="text-center">[[${p.stockMinimo}]]</td>
+                                    <td>
+                                        <span class="badge text-bg-danger" th:if="${p.existencias == 0}">[[#{inventario.estado.agotado}]]</span>
+                                        <span class="badge text-bg-warning" th:unless="${p.existencias == 0}">[[#{inventario.estado.bajo}]]</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="btn btn-outline-secondary btn-sm" th:href="@{/inventario/historial/{id}(id=${p.idProducto})}">
+                                            <i class="fa-solid fa-clock-rotate-left"></i> [[#{inventario.historial}]]
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <a class="btn btn-secondary mt-3" th:href="@{/inventario/listado}">
+                <i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]
+            </a>
         </div>
     </div>
 </section>

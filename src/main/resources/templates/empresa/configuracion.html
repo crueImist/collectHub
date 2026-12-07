@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <section class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-md-9 col-lg-7">
+                    <div class="card">
+                        <div class="card-body p-4">
+                            <h3 class="mb-1">[[#{empresa.config.titulo}]]</h3>
+                            <p class="text-muted mb-4">[[#{empresa.config.subtitulo}]]</p>
+
+                            <form method="post" th:action="@{/empresa/configuracion}" th:object="${form}">
+
+                                <div class="ch-section-title">[[#{empresa.config.pagos}]]</div>
+                                <p class="form-text mt-0">[[#{empresa.config.pagos.ayuda}]]</p>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-4" th:each="m : ${metodosDisponibles}">
+                                        <div class="form-check ch-metodo-pago">
+                                            <input class="form-check-input" type="checkbox" name="metodosPago"
+                                                   th:id="${'metodo-' + m}" th:value="${m}"
+                                                   th:checked="${form.metodosPago.contains(m)}"/>
+                                            <label class="form-check-label" th:for="${'metodo-' + m}"
+                                                   th:text="#{${'pago.metodo.' + m}}">Método</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="ch-section-title">[[#{empresa.config.costos}]]</div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="impuestoPorcentaje" class="form-label">[[#{empresa.config.impuesto}]]</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="impuestoPorcentaje"
+                                                   th:field="*{impuestoPorcentaje}" min="0" max="100" step="0.01" required="required"/>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                        <div class="form-text">[[#{empresa.config.impuesto.ayuda}]]</div>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('impuestoPorcentaje')}" th:errors="*{impuestoPorcentaje}"></div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="costoEnvio" class="form-label">[[#{empresa.config.envio}]]</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text" th:text="${empresa.moneda}">CRC</span>
+                                            <input type="number" class="form-control" id="costoEnvio"
+                                                   th:field="*{costoEnvio}" min="0" step="0.01" required="required"/>
+                                        </div>
+                                        <div class="form-text">[[#{empresa.config.envio.ayuda}]]</div>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('costoEnvio')}" th:errors="*{costoEnvio}"></div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 mt-2">
+                                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

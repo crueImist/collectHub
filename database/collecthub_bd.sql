@@ -51,6 +51,7 @@ create table empresa (
   color_secundario CHAR(7),
   impuesto_porcentaje decimal(5,2) NOT NULL DEFAULT 13.00 CHECK (impuesto_porcentaje >= 0),
   costo_envio decimal(12,2) NOT NULL DEFAULT 0.00 CHECK (costo_envio >= 0),
+  metodos_pago VARCHAR(100) NOT NULL DEFAULT 'TARJETA,SINPE,TRANSFERENCIA',  -- HU-22: métodos de pago aceptados
   fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   fecha_modificacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id_empresa),
@@ -366,6 +367,7 @@ INSERT INTO ruta (ruta, id_rol)
    UNION ALL SELECT '/empresa/**',            'ADMIN_EMPRESA'
    UNION ALL SELECT '/usuario/**',            'ADMIN_EMPRESA'
    UNION ALL SELECT '/bitacora/**',           'ADMIN_EMPRESA'
+   UNION ALL SELECT '/reporte/**',            'ADMIN_EMPRESA'
    UNION ALL SELECT '/role/**',               'ADMIN_EMPRESA'
    UNION ALL SELECT '/reportes/**',           'ADMIN_EMPRESA'
    UNION ALL SELECT '/categoria/**',          'INVENTARIO'
@@ -374,6 +376,8 @@ INSERT INTO ruta (ruta, id_rol)
    UNION ALL SELECT '/pedido/**',             'VENTAS'
    UNION ALL SELECT '/carrito/**',            'CLIENTE'
    UNION ALL SELECT '/mis-pedidos/**',        'CLIENTE'
+   UNION ALL SELECT '/cliente/**',            'ADMIN_EMPRESA'
+   UNION ALL SELECT '/cliente/**',            'VENTAS'
  ) x
  JOIN rol r ON r.rol = x.rol COLLATE utf8mb4_unicode_ci;
 

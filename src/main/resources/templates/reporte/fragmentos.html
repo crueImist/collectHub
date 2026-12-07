@@ -1,0 +1,122 @@
+<section th:fragment="reporteVentas" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-12">
+            <div class="card p-2">
+                <div class="card-header">
+                    <h4>[[#{reporte.ventas.titulo}]]</h4>
+                </div>
+                <div class="card-body">
+
+                    <!-- Filtros -->
+                    <form method="post" th:action="@{/reporte/ventas}" class="row g-2 align-items-end mb-4">
+                        <div class="col-md-2">
+                            <label for="desde" class="form-label">[[#{reporte.desde}]]</label>
+                            <input type="date" id="desde" name="desde" class="form-control" th:value="${desde}"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="hasta" class="form-label">[[#{reporte.hasta}]]</label>
+                            <input type="date" id="hasta" name="hasta" class="form-control" th:value="${hasta}"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="idCategoria" class="form-label">[[#{reporte.categoria}]]</label>
+                            <select id="idCategoria" name="idCategoria" class="form-select">
+                                <option value="0">[[#{reporte.todas}]]</option>
+                                <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                                        th:selected="${c.idCategoria == idCategoria}"
+                                        th:text="${c.descripcion}">Categoría</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="idProducto" class="form-label">[[#{reporte.producto}]]</label>
+                            <select id="idProducto" name="idProducto" class="form-select">
+                                <option value="0">[[#{reporte.todos}]]</option>
+                                <option th:each="p : ${productos}" th:value="${p.idProducto}"
+                                        th:selected="${p.idProducto == idProducto}"
+                                        th:text="${p.codigo + ' - ' + p.nombre}">Producto</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-chart-column"></i> [[#{reporte.generar}]]
+                            </button>
+                            <a class="btn btn-outline-secondary" th:href="@{/reporte/ventas}">[[#{reporte.limpiar}]]</a>
+                        </div>
+                    </form>
+
+                    <!-- Resumen -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">[[#{reporte.total.pedidos}]]</div>
+                                <div class="fs-3 fw-bold">[[${totalPedidos}]]</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">[[#{reporte.total.unidades}]]</div>
+                                <div class="fs-3 fw-bold">[[${totalUnidades}]]</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3">
+                                <div class="text-muted">[[#{reporte.total.monto}]]</div>
+                                <div class="fs-3 fw-bold">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(totalMonto, 1, 'POINT', 2, 'COMMA')}]]</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ventas por categoría -->
+                    <h5>[[#{reporte.porCategoria}]]</h5>
+                    <div class="table-responsive mb-4" th:if="${!porCategoria.empty}">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{reporte.categoria}]]</th>
+                                    <th class="text-end">[[#{reporte.unidades}]]</th>
+                                    <th class="text-end">[[#{reporte.monto}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="f : ${porCategoria}">
+                                    <td>[[${f[1]}]]</td>
+                                    <td class="text-end">[[${f[2]}]]</td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(f[3], 1, 'POINT', 2, 'COMMA')}]]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Ventas por producto -->
+                    <h5>[[#{reporte.porProducto}]]</h5>
+                    <div class="table-responsive" th:if="${!porProducto.empty}">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{reporte.codigo}]]</th>
+                                    <th>[[#{reporte.producto}]]</th>
+                                    <th>[[#{reporte.categoria}]]</th>
+                                    <th class="text-end">[[#{reporte.unidades}]]</th>
+                                    <th class="text-end">[[#{reporte.monto}]]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="f : ${porProducto}">
+                                    <td>[[${f[1]}]]</td>
+                                    <td>[[${f[2]}]]</td>
+                                    <td>[[${f[3]}]]</td>
+                                    <td class="text-end">[[${f[4]}]]</td>
+                                    <td class="text-end">[[#{catalogo.moneda.simbolo}]][[${#numbers.formatDecimal(f[5], 1, 'POINT', 2, 'COMMA')}]]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center p-2" th:if="${porProducto.empty}">
+                        <span>[[#{reporte.vacio}]]</span>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0">[[#{reporte.nota}]]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

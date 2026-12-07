@@ -10,6 +10,7 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/webjars/font-awesome/css/all.css}" rel="stylesheet"/>
     <link th:href="@{/css/estilos.css}" rel="stylesheet"/>
+    <style th:if="${tema != null}" th:utext="${tema.css()}"></style>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
     <script th:src="@{/js/rutinas.js}"></script>
@@ -20,10 +21,13 @@
      Las opciones de administración se muestran según los roles de la sesión (SesionAdvice).
      Ocultar una opción es solo comodidad: la restricción real está en SecurityConfig. -->
 <header th:fragment="header" class="header">
-    <nav class="navbar navbar-expand-sm p-0"
+    <nav class="navbar navbar-expand-sm ch-navbar py-2"
          th:with="tiendaId=${identificador != null ? identificador : (sesion != null ? sesion.identificadorEmpresa : null)}">
         <div class="container">
-            <a th:href="@{/}" class="navbar-brand">[[#{aplicacion.titulo}]]</a>
+            <a th:href="@{/}" class="navbar-brand d-flex align-items-center gap-2">
+                <img th:if="${tema != null and tema.logoRuta != null}" th:src="${tema.logoRuta}" alt="Logo" height="32" class="rounded"/>
+                <span th:text="${tema != null} ? ${tema.nombre} : #{aplicacion.titulo}">CollectHub</span>
+            </a>
             <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -39,11 +43,14 @@
                         <ul class="dropdown-menu">
                             <li th:if="${esAdminPlataforma}"><a class="dropdown-item" th:href="@{/plataforma/empresa/nueva}">[[#{plantilla.registrarEmpresa}]]</a></li>
                             <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/empresa/perfil}">[[#{plantilla.miEmpresa}]]</a></li>
+                            <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/empresa/configuracion}">[[#{plantilla.configuracion}]]</a></li>
                             <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/usuario/listado}">[[#{plantilla.usuarios}]]</a></li>
                             <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/bitacora/listado}">[[#{plantilla.bitacora}]]</a></li>
+                            <li th:if="${esAdminEmpresa}"><a class="dropdown-item" th:href="@{/reporte/ventas}">[[#{plantilla.reportes}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario}"><a class="dropdown-item" th:href="@{/categoria/listado}">[[#{plantilla.categorias}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario}"><a class="dropdown-item" th:href="@{/tienda/{id}/producto/listado(id=${sesion.identificadorEmpresa})}">[[#{plantilla.productos}]]</a></li>
                             <li th:if="${esAdminEmpresa or esInventario or esConsulta}"><a class="dropdown-item" th:href="@{/inventario/listado}">[[#{plantilla.inventario}]]</a></li>
+                            <li th:if="${esAdminEmpresa or esInventario or esConsulta}"><a class="dropdown-item" th:href="@{/inventario/alertas}">[[#{plantilla.alertasStock}]]</a></li>
                             <li th:if="${esAdminEmpresa or esVentas}"><a class="dropdown-item" th:href="@{/pedido/listado}">[[#{plantilla.pedidos}]]</a></li>
                             <li th:if="${esAdminEmpresa or esVentas}"><a class="dropdown-item" th:href="@{/cliente/listado}">[[#{plantilla.clientes}]]</a></li>
                         </ul>
@@ -72,7 +79,7 @@
             </div>
         </div>
     </nav>
-    <section id="main-header" class="py-2 bg-success text-white d-print-none">
+    <section id="main-header" class="ch-banner py-3 text-white d-print-none">
         <div class="container">
             <div class="row">
                 <div class="col-md-6">
@@ -84,7 +91,7 @@
 </header>
 
 <!-- Fragmento #3  define el footer de las páginas, aparte de esto se podria incluir enlaces a redes socilaes y demás -->
-<footer th:fragment="footer" class="p-2 mt-5 bg-info text-white d-print-none">
+<footer th:fragment="footer" class="ch-footer p-2 mt-5 text-white d-print-none">
     <p class="lead text-center">[[#{plantilla.derechos}]] &COPY;</p>
 </footer>
 

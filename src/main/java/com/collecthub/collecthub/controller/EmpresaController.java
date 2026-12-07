@@ -1,10 +1,12 @@
 package com.collecthub.collecthub.controller;
 
 import com.collecthub.collecthub.domain.Empresa;
+import com.collecthub.collecthub.dto.ConfiguracionComercialForm;
 import com.collecthub.collecthub.dto.PerfilEmpresaForm;
 import com.collecthub.collecthub.security.UsuarioSesion;
 import com.collecthub.collecthub.service.EmpresaService;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -37,6 +39,9 @@ public class EmpresaController {
         form.setCorreoContacto(empresa.getCorreoContacto());
         form.setTelefonoContacto(empresa.getTelefonoContacto());
         form.setDireccion(empresa.getDireccion());
+        form.setMoneda(empresa.getMoneda());
+        form.setColorPrimario(empresa.getColorPrimario());
+        form.setColorSecundario(empresa.getColorSecundario());
         model.addAttribute("form", form);
         return vista(model, empresa);
     }
@@ -63,6 +68,44 @@ public class EmpresaController {
     private String vista(Model model, Empresa empresa) {
         model.addAttribute("empresa", empresa);
         model.addAttribute("identificador", empresa.getIdentificador());
+        model.addAttribute("monedas", Empresa.MONEDAS);
         return "empresa/perfil";
+    }
+
+    @GetMapping("/configuracion")
+    public String configuracion(@AuthenticationPrincipal UsuarioSesion sesion, Model model) {
+        Empresa empresa = empresaService.getEmpresa(sesion.getIdEmpresa());
+        ConfiguracionComercialForm form = new ConfiguracionComercialForm();
+        form.setImpuestoPorcentaje(empresa.getImpuestoPorcentaje());
+        form.setCostoEnvio(empresa.getCostoEnvio());
+        form.setMetodosPago(new ArrayList<>(empresa.getMetodosPagoLista()));
+        model.addAttribute("form", form);
+        return vistaConfiguracion(model, empresa);
+    }
+
+    @PostMapping("/configuracion")
+    public String guardarConfiguracion(@AuthenticationPrincipal UsuarioSesion sesion,
+            @Valid @ModelAttribute("form") ConfiguracionComercialForm form, BindingResult bindingResult,
+            Model model, RedirectAttributes redirectAttributes, Locale locale) {
+        if (bindingResult.hasErrors()) {
+            if (bindingResult.hasFieldErrors("metodosPago")) {
+                model.addAttribute("error", messageSource.getMessage("empresa.config.pagos.error", null, locale));
+            }
+            return vistaConfiguracion(model, empresaService.getEmpresa(sesion.getIdEmpresa()));
+        }
+        if (!empresaService.actualizarConfiguracion(sesion.getIdEmpresa(), form)) {
+            model.addAttribute("error", messageSource.getMessage("empresa.config.pagos.error", null, locale));
+            return vistaConfiguracion(model, empresaService.getEmpresa(sesion.getIdEmpresa()));
+        }
+        redirectAttributes.addFlashAttribute("todoOk",
+                messageSource.getMessage("empresa.config.guardada", null, locale));
+        return "redirect:/empresa/configuracion";
+    }
+
+    private String vistaConfiguracion(Model model, Empresa empresa) {
+        model.addAttribute("empresa", empresa);
+        model.addAttribute("identificador", empresa.getIdentificador());
+        model.addAttribute("metodosDisponibles", Empresa.METODOS_PAGO_DISPONIBLES);
+        return "empresa/configuracion";
     }
 }

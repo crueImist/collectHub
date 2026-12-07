@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import lombok.*;
 
@@ -55,7 +57,34 @@ public class Empresa implements Serializable {
     @Column(name = "logo_ruta", length = 1024)
     private String logoRuta;
     
-    
+    @Column(nullable = false, length = 3)
+    private String moneda = "CRC";
+
+    @Column(name = "color_primario", length = 7)
+    private String colorPrimario;
+
+    @Column(name = "color_secundario", length = 7)
+    private String colorSecundario;
+
+    @Column(name = "impuesto_porcentaje", nullable = false, precision = 5, scale = 2)
+    private BigDecimal impuestoPorcentaje = new BigDecimal("13.00");
+
+    @Column(name = "costo_envio", nullable = false, precision = 12, scale = 2)
+    private BigDecimal costoEnvio = BigDecimal.ZERO;
+
+    @Column(name = "metodos_pago", nullable = false, length = 100)
+    private String metodosPago = "TARJETA,SINPE,TRANSFERENCIA";
+
     @OneToMany(mappedBy = "empresa")
     private List<Usuario> usuarios;
+
+    public static final List<String> MONEDAS = List.of("CRC", "USD");
+    public static final List<String> METODOS_PAGO_DISPONIBLES = List.of("TARJETA", "SINPE", "TRANSFERENCIA");
+
+    public List<String> getMetodosPagoLista() {
+        if (metodosPago == null || metodosPago.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(metodosPago.split(",")).map(String::trim).filter(m -> !m.isEmpty()).toList();
+    }
 }

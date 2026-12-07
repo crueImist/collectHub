@@ -36,7 +36,7 @@ public class SecurityConfig {
                         "/errores/**", "/fav/**", "/js/**", "/css/**", "/webjars/**").permitAll()
                 
                 .requestMatchers("/plataforma/**").hasRole(Rol.ADMIN_PLATAFORMA)
-                .requestMatchers("/empresa/**", "/usuario/**", "/bitacora/**").hasRole(Rol.ADMIN_EMPRESA)
+                .requestMatchers("/empresa/**", "/usuario/**", "/bitacora/**", "/reporte/**").hasRole(Rol.ADMIN_EMPRESA)
                 .requestMatchers("/categoria/**", "/tienda/*/producto/**")
                 .hasAnyRole(Rol.ADMIN_EMPRESA, Rol.INVENTARIO)
                 

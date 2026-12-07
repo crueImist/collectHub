@@ -1,8 +1,8 @@
 package com.collecthub.collecthub.service;
 
 import com.collecthub.collecthub.domain.Pedido;
-import com.collecthub.collecthub.domain.PedidoDetalle;
-import com.collecthub.collecthub.repository.PedidoDetalleRepository;
+import com.collecthub.collecthub.domain.DetallePedido;
+import com.collecthub.collecthub.repository.DetallePedidoRepository;
 import com.collecthub.collecthub.repository.PedidoRepository;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PedidoClienteService {
 
     private final PedidoRepository pedidoRepository;
-    private final PedidoDetalleRepository detalleRepository;
+    private final DetallePedidoRepository detalleRepository;
 
     @Transactional(readOnly = true)
     public List<Pedido> getPedidos(Integer idUsuario, Integer idEmpresa) {
@@ -32,7 +32,7 @@ public class PedidoClienteService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoDetalle> getDetalles(Integer idPedido) {
+    public List<DetallePedido> getDetalles(Integer idPedido) {
         return detalleRepository.listarPorPedido(idPedido);
     }
 }
