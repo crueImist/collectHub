@@ -66,8 +66,10 @@ public class ProductoController {
         String destino = "redirect:/tienda/" + identificador + "/producto/listado";
 
         if (bindingResult.hasErrors()) {
+            log.warn("Errores al registrar producto: {}", bindingResult.getAllErrors());
             redirectAttributes.addFlashAttribute("error",
-                    messageSource.getMessage("producto.error04", null, locale));
+                    messageSource.getMessage("producto.error04", null, locale)
+                    + " " + camposConError(bindingResult));
             return destino;
         }
         try {
@@ -131,8 +133,10 @@ public class ProductoController {
         String destino = "redirect:/tienda/" + identificador + "/producto/listado";
 
         if (bindingResult.hasErrors() || producto.getIdProducto() == null) {
+            log.warn("Errores al modificar producto: {}", bindingResult.getAllErrors());
             redirectAttributes.addFlashAttribute("error",
-                    messageSource.getMessage("producto.error04", null, locale));
+                    messageSource.getMessage("producto.error04", null, locale)
+                    + " " + camposConError(bindingResult));
             return (producto.getIdProducto() == null) ? destino
                     : "redirect:/tienda/" + identificador + "/producto/modificar/" + producto.getIdProducto();
         }
@@ -177,5 +181,14 @@ public class ProductoController {
                     messageSource.getMessage("producto.error02", null, locale));
         }
         return "redirect:/tienda/" + identificador + "/producto/listado";
+    }
+
+    // Devuelve los campos que no pasaron la validacion, por ejemplo: [precio, categoria]
+    private String camposConError(BindingResult bindingResult) {
+        return bindingResult.getFieldErrors().stream()
+                .map(e -> e.getField())
+                .distinct()
+                .toList()
+                .toString();
     }
 }
