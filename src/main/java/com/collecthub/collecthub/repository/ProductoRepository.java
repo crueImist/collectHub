@@ -42,11 +42,13 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     @Query("SELECT p FROM Producto p WHERE p.idProducto = :idProducto AND p.empresa.idEmpresa = :idEmpresa")
     public Optional<Producto> buscarParaActualizar(Integer idProducto, Integer idEmpresa);
     
+    // Las columnas son INT UNSIGNED: en MySQL existencias - stockMinimo da error si queda negativo,
+    // por eso se ordena por stockMinimo - existencias (siempre >= 0 gracias al WHERE)
     @Query("SELECT p FROM Producto p "
             + "WHERE p.empresa.idEmpresa = :idEmpresa "
             + "AND p.activo = true "
             + "AND p.stockMinimo > 0 "
             + "AND p.existencias <= p.stockMinimo "
-            + "ORDER BY (p.existencias - p.stockMinimo) ASC, p.nombre ASC")
+            + "ORDER BY (p.stockMinimo - p.existencias) DESC, p.nombre ASC")
     public List<Producto> listarBajoMinimo(Integer idEmpresa);
 }
