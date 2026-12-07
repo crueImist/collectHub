@@ -216,8 +216,9 @@ public class ProductoService {
                     productoRepository.save(producto);
                 }
             } catch (IOException e) {
-                log.warn("No se pudo subir la imagen {} del producto {}: {}",
-                        orden, producto.getIdProducto(), e.getMessage());
+                log.warn("No se pudo subir la imagen {} del producto {}: {} | Causa: {}",
+                        orden, producto.getIdProducto(), e.getMessage(),
+                        (e.getCause() != null) ? e.getCause().toString() : "-", e);
                 fallidas++;
             }
         }
