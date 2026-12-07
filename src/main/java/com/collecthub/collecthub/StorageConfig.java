@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 
 @Slf4j
 @Configuration
@@ -21,9 +23,16 @@ public class StorageConfig {
     @Value("${firebase.json.file}")
     private String jsonFile;
 
+    // En Render la llave se sube como "Secret File" y queda en /etc/secrets/
+    @Value("${firebase.json.externo:/etc/secrets/firebase-credentials.json}")
+    private String jsonExterno;
+
     @Bean
     public Storage storage() throws IOException {
-        ClassPathResource resource = new ClassPathResource(jsonPath + "/" + jsonFile);
+        Resource resource = new FileSystemResource(jsonExterno);
+        if (!resource.exists()) {
+            resource = new ClassPathResource(jsonPath + "/" + jsonFile);
+        }
         if (!resource.exists()) {
 
             log.warn("No se encontró {}/{} en resources. La subida de imágenes a Firebase no funcionará.",
